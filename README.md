@@ -62,4 +62,4 @@ MIT
 Author Information
 ------------------
 
-Kristina Filimonova - Netology student 
+Kristina Filimonova - Netology student.
