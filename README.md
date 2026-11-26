@@ -1,38 +1,65 @@
 Role Name
 =========
 
-A brief description of the role goes here.
+Ansible роль для установки и настройки агента сбора и маршрутизации логов [Vector](https://vector.dev/). Роль скачивает бинарный дистрибутив Vector с GitHub, распаковывает его, разворачивает конфигурационные файлы с помощью Jinja2-шаблонов и настраивает автозапуск через systemd.
 
 Requirements
 ------------
 
-Any pre-requisites that may not be covered by Ansible itself or the role should be mentioned here. For instance, if the role uses the EC2 module, it may be a good idea to mention in this section that the boto package is required.
+- Ansible 2.10 или выше
+- Целевой хост: Ubuntu 20.04 (focal), 22.04 (jammy) или 24.04 (noble)
+- Права `sudo` на целевом хосте
+- Доступ в интернет для скачивания дистрибутива Vector с GitHub releases
+- Утилита `tar` должна быть установлена на целевом хосте (установлена по умолчанию в Ubuntu)
 
 Role Variables
 --------------
 
-A description of the settable variables for this role should go here, including any variables that are in defaults/main.yml, vars/main.yml, and any variables that can/should be set via parameters to the role. Any variables that are read from other roles and/or the global scope (ie. hostvars, group vars, etc.) should be mentioned here as well.
+Все переменные определены в `defaults/main.yml` и могут быть переопределены на уровне плейбука или инвентаря.
+
+| Переменная | Описание | Значение по умолчанию |
+|------------|----------|-----------------------|
+| `vector_version` | Версия Vector для скачивания | `"0.34.0"` |
+| `vector_arch` | Архитектура целевой системы для бинарника | `"x86_64-unknown-linux-gnu"` |
+| `vector_install_dir` | Базовая директория установки Vector | `"/opt/vector"` |
+
+Бинарный файл помещается в `{{ vector_install_dir }}/bin/vector`. Конфигурационные файлы разворачиваются в `/etc/vector/vector.toml` и `/etc/systemd/system/vector.service`.
+
+Внутренние переменные (которые не рекомендуется переопределять) хранятся в `vars/main.yml` и в данный момент пусты.
 
 Dependencies
 ------------
 
-A list of other roles hosted on Galaxy should go here, plus any details in regards to parameters that may need to be set for other roles, or variables that are used from other roles.
+Внешних зависимостей от других ролей нет. Роль полностью самодостаточна и может использоваться независимо.
 
 Example Playbook
 ----------------
 
-Including an example of how to use your role (for instance, with variables passed in as parameters) is always nice for users too:
+```yaml
+- hosts: vector
+  become: true
+  roles:
+    - role: vector-role
+      vector_version: "0.34.0"
+      vector_arch: "x86_64-unknown-linux-gnu"
+      vector_install_dir: "/opt/vector"
+```
 
-    - hosts: servers
-      roles:
-         - { role: username.rolename, x: 42 }
+Minimal Example
+----------------
+```yaml
+- hosts: vector
+  become: true
+  roles:
+    - vector-role
+```
 
 License
 -------
 
-BSD
+MIT
 
 Author Information
 ------------------
 
-An optional section for the role authors to include contact information, or a website (HTML is not allowed).
+Kristina Filimonova - Netology student 
